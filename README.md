@@ -1,6 +1,29 @@
-# TrueTrace
+<p align="center">
+  <img src="static/truetrace-mark.svg" alt="TrueTrace connected TT logo" width="144">
+</p>
 
-**Every file. Every handoff. Verifiable.**
+<h1 align="center">TrueTrace</h1>
+
+<p align="center"><strong>Every file. Every handoff. Verifiable.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/MuhammadA-69/TrueTrace/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/MuhammadA-69/TrueTrace/actions/workflows/tests.yml/badge.svg"></a>
+  <img alt="Python 3.11 or newer" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI 0.116.1" src="https://img.shields.io/badge/FastAPI-0.116.1-009688?logo=fastapi&logoColor=white">
+  <img alt="ICSC Track H" src="https://img.shields.io/badge/ICSC-Track%20H-2563EB">
+  <img alt="Local prototype" src="https://img.shields.io/badge/Status-Local%20prototype-334155">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-0F766E"></a>
+</p>
+
+<p align="center">
+  <a href="SOLUTION_OVERVIEW.md"><strong>Solution overview</strong></a>
+  ·
+  <a href="#quick-start"><strong>Quick start</strong></a>
+  ·
+  <a href="#independent-verification"><strong>Independent verifier</strong></a>
+  ·
+  <a href="CONTRIBUTING.md"><strong>Contributing</strong></a>
+</p>
 
 TrueTrace is an offline-capable, tamper-evident evidence collection and chain-of-custody prototype for ICSC 2026 Universities Track H. It seals evidence at collection, records signed custody events, detects altered files and shortened histories, and produces a panel-safe report. A separate verifier checks exported bundles without access to the TrueTrace server or database.
 
@@ -47,7 +70,7 @@ Runtime evidence, private keys and the SQLite database are written under `data/`
 GitHub stores the source code; it does not run this FastAPI application for you. A teammate can test it locally with:
 
 ```bash
-git clone https://github.com/OWNER/TrueTrace.git
+git clone https://github.com/MuhammadA-69/TrueTrace.git
 cd TrueTrace
 python -m venv .venv
 
@@ -100,6 +123,7 @@ TrueTrace proves that bytes and custody records remain consistent with the signe
 ## Repository map
 
 ```text
+.github/       Test workflow and pull-request template
 truetrace/     API, storage encryption, signatures, custody and bundle export
 templates/     Local investigator dashboard
 static/        UI, offline shell and theme handling
