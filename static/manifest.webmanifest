@@ -1,0 +1,17 @@
+{
+  "name": "TrueTrace",
+  "short_name": "TrueTrace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "description": "Tamper-evident collection and chain of custody for digital evidence.",
+  "icons": [
+    {
+      "src": "/static/truetrace-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

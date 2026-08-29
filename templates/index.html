@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Tamper-evident collection and chain of custody for digital evidence." />
+    <script>document.documentElement.dataset.theme = localStorage.getItem("truetrace-theme") || "light";</script>
+    <link rel="icon" type="image/svg+xml" href="/static/truetrace-mark.svg" />
+    <link rel="manifest" href="/static/manifest.webmanifest" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <title>{{ app_name }}</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="TrueTrace evidence dashboard">
+        <span class="brand-mark"><img src="/static/truetrace-mark.svg" alt="" /></span>
+        <span><strong>TrueTrace</strong><small>Evidence integrity</small></span>
+      </a>
+      <nav class="nav-pill-group" role="tablist" aria-label="Workspace sections">
+        <button id="caseTab" class="category-tab active" type="button" role="tab" aria-selected="true" aria-controls="caseWorkspace" data-view="caseWorkspace">Case workspace</button>
+        <button id="reviewTab" class="category-tab" type="button" role="tab" aria-selected="false" aria-controls="reviewWorkspace" data-view="reviewWorkspace">Review queue</button>
+        <button id="reportsTab" class="category-tab" type="button" role="tab" aria-selected="false" aria-controls="reportsWorkspace" data-view="reportsWorkspace">Reports</button>
+      </nav>
+      <div class="top-actions">
+        <span id="networkBadge" class="network-badge online"><span></span> Online</span>
+        <button id="offlineToggle" class="button button-quiet" type="button">Simulate offline</button>
+        <button id="newCaseButton" class="button button-primary" type="button">New case</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="workspace">
+        <div id="loadingState" class="loading-state">Opening the evidence workspace…</div>
+        <div id="caseWorkspace" class="workspace-view" role="tabpanel" aria-labelledby="caseTab" hidden>
+          <div class="workspace-heading">
+            <div>
+              <span id="caseReference" class="eyebrow"></span>
+              <h1 id="caseTitle"></h1>
+              <p id="caseSummary" class="lede"></p>
+            </div>
+            <div class="heading-actions">
+              <a id="reportLink" class="button button-secondary" href="#">Download integrity report</a>
+              <a id="bundleLink" class="button button-secondary" href="#">Export verifier bundle</a>
+              <button id="collectButton" class="button button-primary" type="button">Collect evidence</button>
+            </div>
+          </div>
+
+          <div class="principle-card">
+            <span class="eyebrow">Scope note</span>
+            <p>TrueTrace proves what happened to evidence after collection. It does not claim the original scene was truthful.</p>
+          </div>
+
+          <div class="status-grid">
+            <article class="status-card">
+              <span class="status-label">Evidence items</span>
+              <strong id="evidenceCount">0</strong>
+              <small>sealed at collection</small>
+            </article>
+            <article class="status-card">
+              <span class="status-label">Custody events</span>
+              <strong id="custodyCount">0</strong>
+              <small>signed and linked</small>
+            </article>
+            <article class="status-card integrity-card">
+              <span class="status-label">Case integrity</span>
+              <strong id="integrityStatus">Waiting</strong>
+              <small id="integrityDetail">Collect the first item</small>
+            </article>
+            <article class="status-card">
+              <span class="status-label">Offline queue</span>
+              <strong id="queueCount">0</strong>
+              <small><button id="syncButton" class="text-button" type="button">Sync queued items</button></small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel evidence-panel">
+              <div class="panel-heading">
+                <div><span class="eyebrow">Collected material</span><h2>Evidence register</h2></div>
+                <span class="panel-note"><a href="/api/trust-store.json" download>Trust store</a> · <a id="receiptLink" href="#" download>Latest receipt</a></span>
+              </div>
+              <div id="evidenceList" class="evidence-list"></div>
+            </section>
+
+            <section class="panel timeline-panel">
+              <div class="panel-heading">
+                <div><span class="eyebrow">Every handoff</span><h2>Chain of custody</h2></div>
+              </div>
+              <ol id="eventList" class="timeline"></ol>
+            </section>
+          </div>
+        </div>
+
+        <div id="reviewWorkspace" class="workspace-view" role="tabpanel" aria-labelledby="reviewTab" hidden>
+          <div class="workspace-heading compact-heading">
+            <div><span class="eyebrow">Independent checks</span><h1>Review queue</h1><p class="lede">Re-run integrity checks against protected evidence or a comparison file.</p></div>
+          </div>
+          <section class="panel">
+            <div class="panel-heading"><div><span class="eyebrow">Current case</span><h2 id="reviewCaseTitle">Evidence awaiting review</h2></div><span id="reviewCount" class="count-badge">0 items</span></div>
+            <div id="reviewList" class="review-list"></div>
+          </section>
+        </div>
+
+        <div id="reportsWorkspace" class="workspace-view" role="tabpanel" aria-labelledby="reportsTab" hidden>
+          <div class="workspace-heading compact-heading">
+            <div><span class="eyebrow">Share without exposing source data</span><h1>Reports &amp; exports</h1><p class="lede">Create panel-safe material and a bundle that third parties can verify without trusting this server.</p></div>
+          </div>
+          <div class="report-grid">
+            <a id="reportsPdfLink" class="report-card" href="#"><span class="report-icon">PDF</span><span><strong>Integrity report</strong><small>Redacted custody summary for a review panel</small></span><span aria-hidden="true">↗</span></a>
+            <a id="reportsBundleLink" class="report-card" href="#"><span class="report-icon">ZIP</span><span><strong>Verifier bundle</strong><small>Evidence, signed records and offline verification inputs</small></span><span aria-hidden="true">↓</span></a>
+            <a id="reportsReceiptLink" class="report-card" href="#" download><span class="report-icon">JSON</span><span><strong>Latest checkpoint receipt</strong><small>Separately held defence against tail truncation</small></span><span aria-hidden="true">↓</span></a>
+            <a class="report-card" href="/api/trust-store.json" download><span class="report-icon">KEY</span><span><strong>Public trust store</strong><small>Institution public key for independent verification</small></span><span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="principle-card report-note"><span class="eyebrow">Standalone verifier</span><p>Run <code>python verifier/verify_bundle.py bundle.zip --trust-store trust-store.json --receipt latest-receipt.json</code> from the repository.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div><div class="footer-brand"><img class="footer-logo" src="/static/truetrace-mark.svg" alt="" /><strong>TrueTrace</strong></div><p>Every file. Every handoff. Verifiable.</p></div>
+      <div class="footer-tools">
+        <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode">
+          <span class="switch-thumb" aria-hidden="true"></span>
+          <span class="switch-icon switch-sun" aria-hidden="true">☼</span>
+          <span class="switch-icon switch-moon" aria-hidden="true">☾</span>
+        </button>
+        <p>Track H prototype · Synthetic evidence only · Human review remains mandatory</p>
+      </div>
+    </footer>
+
+    <dialog id="collectDialog" class="modal">
+      <form id="collectForm" method="dialog">
+        <div class="modal-heading"><div><span class="eyebrow">Collection seal</span><h2>Collect new evidence</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+        <label class="file-drop" for="evidenceFile"><strong>Select a file</strong><span>Any sample image, export, document or video</span><input id="evidenceFile" name="file" type="file" required /></label>
+        <label>Collected by<select id="collectorId" name="collector_id" required></select></label>
+        <label>Panel-safe evidence label<input name="public_label" required maxlength="120" placeholder="Example: Evidence item A — profile capture" /></label>
+        <label>Sensitivity<select name="sensitivity"><option value="restricted">Restricted — investigators only</option><option value="confidential">Confidential — named case team</option><option value="internal">Internal — institution staff</option></select></label>
+        <label>Source and collection note<textarea name="source_note" rows="3" required placeholder="Example: Exported from the synthetic support-account profile at 14:32 UTC."></textarea></label>
+        <div class="modal-actions"><button class="button button-quiet" value="cancel">Cancel</button><button class="button button-primary" value="default">Hash, sign and seal</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="verifyDialog" class="modal">
+      <form id="verifyForm" method="dialog">
+        <input id="verifyEvidenceId" type="hidden" />
+        <div class="modal-heading"><div><span class="eyebrow">Independent check</span><h2>Verify evidence</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+        <p class="modal-copy">Leave the comparison file empty to verify the protected copy, or choose a deliberately altered copy to demonstrate tamper detection.</p>
+        <label>Optional comparison file<input id="comparisonFile" name="comparison_file" type="file" /></label>
+        <label>Verified by<select id="verifierId" name="actor_id" required></select></label>
+        <div id="verifyResult" class="verification-result" hidden></div>
+        <div class="modal-actions"><button class="button button-quiet" value="cancel">Cancel</button><button class="button button-primary" value="default">Run verification</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="newCaseDialog" class="modal">
+      <form id="newCaseForm" method="dialog">
+        <div class="modal-heading"><div><span class="eyebrow">New investigation</span><h2>Create a case</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+        <label>Case title<input name="title" required minlength="3" placeholder="Synthetic account impersonation" /></label>
+        <label>Short summary<textarea name="summary" required rows="3"></textarea></label>
+        <div class="modal-actions"><button class="button button-quiet" value="cancel">Cancel</button><button class="button button-primary" value="default">Create case</button></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

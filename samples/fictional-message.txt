@@ -1,0 +1,5 @@
+SYNTHETIC DEMO DATA — NOT A REAL CONVERSATION
+
+Customer: My transfer has been pending since this morning.
+Fake support: We can resolve it now. Send the OTP that was just delivered to your phone.
+Customer: I will contact the bank through its official number instead.
